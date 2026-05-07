@@ -1,25 +1,48 @@
-<html>
-    <head>
-        <title>Product Detail</title>
-    </head>
-    <body>
-        <h1>{{ product.name }}</h1>
+{% extends 'layout.html' %}
 
-{% if product.image %}
-    <img src="{{ product.image.url }}" width="250" alt="{{ product.name }}">
-{% endif %}
+{% block title %}
+Détail du produit
+{% endblock %}
 
-<p><strong>Description :</strong> {{ product.description }}</p>
-<p><strong>Prix :</strong> {{ product.price }} €</p>
-<p><strong>Stock :</strong> {{ product.stock }}</p>
-
-<p>
-    <strong>Catégorie :</strong>
-    <a href="{% url 'category_detail' product.category.id %}">
-        {{ product.category.name }}
+{% block content %}
+<div class="mt-5">
+    <h2>{{ product.name }}</h2>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}">
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <span class="text-muted">Pas d'image disponible</span>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <h4 class="text-primary">Prix: {{ product.price }} €</h4>
+            <p><strong>Stock disponible:</strong> {{ product.stock }} unités</p>
+            
+            {% if product.category %}
+                <p><strong>Catégorie:</strong> <span class="badge bg-info">{{ product.category.name }}</span></p>
+            {% endif %}
+            
+            <h5>Description</h5>
+            <p>{{ product.description }}</p>
+            
+            <div class="mt-4">
+                <button class="btn btn-success btn-lg" {% if product.stock <= 0 %}disabled{% endif %}>
+                    {% if product.stock > 0 %}
+                        Ajouter au panier
+                    {% else %}
+                        Rupture de stock
+                    {% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <hr>
+    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+        ← Retour à la liste
     </a>
-</p>
-
-<a href="{% url 'product_list' %}">Retour à la liste des produits</a>
-    </body>
-</html>
+</div>
+{% endblock %}

@@ -1,37 +1,48 @@
-<html>
-    <head>
-        <title>Products</title>
-    </head>
-    <body>
-    <h1>Nos Produits</h1>
-
-<a href="{% url 'category_list' %}">Voir les catégories</a>
-
-<ul>
-    {% for product in products %}
-        <li>
-            <h3>
-                <a href="{% url 'product_detail' product.id %}">
-                    {{ product.name }}
-                </a>
-            </h3>
-
-            <p>Prix : {{ product.price }} €</p>
-
-            <p>
-                Catégorie :
-                <a href="{% url 'category_detail' product.category.id %}">
-                    {{ product.category.name }}
-                </a>
-            </p>
-
-            {% if product.image %}
-                <img src="{{ product.image.url }}" width="150" alt="{{ product.name }}">
-            {% endif %}
-        </li>
-    {% empty %}
-        <p>Aucun produit disponible.</p>
-    {% endfor %}
-</ul>
-    </body>
-</html>
+{% extends 'layout.html' %}
+{% block title %}
+Liste de produits
+{% endblock %}
+{% block content %}
+<div class="mt-4">
+    <h2>Liste des produits</h2>
+    
+    {% if products %}
+        <div class="row">
+            {% for p in products %}
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        {% if p.image %}
+                            <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <span class="text-muted">Pas d'image</span>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ p.name }}</h5>
+                            <p class="card-text">{{ p.description|truncatewords:20 }}</p>
+                            <p class="card-text"><strong>{{ p.price }} €</strong></p>
+                            <p class="card-text"><small class="text-muted">Stock: {{ p.stock }}</small></p>
+                            {% if p.category %}
+                                <p class="card-text"><small class="text-info">Catégorie: {{ p.category.name }}</small></p>
+                            {% endif %}
+                            <a href="{% url 'product_detail' p.id %}" class="btn btn-primary">Voir les détails</a>
+                            <form method="post" action="{% url 'add_to_cart' p.id %}" class="d-inline ms-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">
+                                    🛒 Ajouter au panier
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <h4>Aucun produit trouvé</h4>
+            <p>Il n'y a actuellement aucun produit dans la base de données.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
